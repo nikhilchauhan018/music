@@ -23,9 +23,9 @@ export const playlists = [
       { title: 'WhatsApp Audio 20.11.08', file: '/songs/sad/WhatsApp Audio 2026-12-25 at 20.11.08.mp4' },
       { title: 'Zara Zara Bahekta Hai', file: '/songs/sad/Zara Zara Bahekta Hai_320(PagalWorld.com.sb).mp3' },
     ] },
-  { id: 'motivation', name: 'Motivation', tag: 'Rising fire', color: '#ff8a1f', bg: '#1d0a00',
+  { id: 'trip', name: 'Trip', tag: 'Open road', color: '#ff8a1f', bg: '#1d0a00',
     songs: [
-      { title: 'WhatsApp Audio 20.08.23', file: '/songs/motivation/WhatsApp Audio 2026-12-25 at 20.08.23.mpeg' },
+      { title: 'WhatsApp Audio 20.08.23', file: '/songs/trip/WhatsApp Audio 2026-12-25 at 20.08.23.mpeg' },
     ] },
   { id: 'old', name: 'Old favourites', tag: 'Spinning record', color: '#f3d68a', bg: '#2b2100',
     songs: [
