@@ -67,7 +67,6 @@ export default function App() {
   const song = pl.songs[i]
   return (
     <main className="player" style={{ '--c': pl.color, '--bg': pl.bg }}>
-      {pl.video && <video className="bgv" src={pl.video} autoPlay loop muted playsInline />}
       <div className="shade" />
       <button className="back" onClick={() => { audio.current.pause(); setPl(null) }}>← Moods</button>
       <div className="pulse" aria-hidden="true"><i /><i /><i /></div>
