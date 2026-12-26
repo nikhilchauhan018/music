@@ -1,5 +1,5 @@
 export const playlists = [
-  { id: 'sad', name: 'Sad', tag: 'Blue rain', color: '#7fb2ff', bg: '#0d1b2e',
+  { id: 'sad', name: 'Sad', tag: 'Blue rain', color: '#b0b8ca', bg: '#131a2b',
     songs: [
       { title: 'Ehsaas', file: '/songs/sad/Ehsaas Faheem Abdullah 320 Kbps.mp3' },
       { title: 'Haseen', file: '/songs/sad/Haseen - Talwiinder.mp3' },
@@ -23,11 +23,11 @@ export const playlists = [
       { title: 'WhatsApp Audio 20.11.08', file: '/songs/sad/WhatsApp Audio 2026-12-25 at 20.11.08.mp4' },
       { title: 'Zara Zara Bahekta Hai', file: '/songs/sad/Zara Zara Bahekta Hai_320(PagalWorld.com.sb).mp3' },
     ] },
-  { id: 'trip', name: 'Trip', tag: 'Open road', color: '#ff8a1f', bg: '#1d0a00',
+  { id: 'trip', name: 'Trip', tag: 'Open road', color: '#ffc477', bg: '#281329',
     songs: [
       { title: 'WhatsApp Audio 20.08.23', file: '/songs/trip/WhatsApp Audio 2026-12-25 at 20.08.23.mpeg' },
     ] },
-  { id: 'old', name: 'Old favourites', tag: 'Spinning record', color: '#f3d68a', bg: '#2b2100',
+  { id: 'old', name: 'Old favourites', tag: 'Spinning record', color: '#e6a4d7', bg: '#211226',
     songs: [
       { title: 'WhatsApp Audio 20.11.08', file: '/songs/old-favourites/WhatsApp Audio 2026-12-25 at 20.11.08.mp4' },
     ] },
