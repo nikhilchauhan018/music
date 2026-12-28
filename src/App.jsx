@@ -69,6 +69,17 @@ export default function App() {
     }
   }, [])
 
+  useEffect(() => {
+    const onPopState = (event) => {
+      const playlistId = event.state?.moodMusicPlaylistId
+      setPl(playlists.find((playlist) => playlist.id === playlistId) ?? null)
+      setI(0)
+      setErr('')
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
   const installApp = async () => {
     if (!installPrompt) {
       const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent)
@@ -122,6 +133,23 @@ export default function App() {
     setI((n + songs.length) % songs.length); setErr('')
   }
 
+  const openPlaylist = (playlist) => {
+    window.history.pushState({ moodMusicPlaylistId: playlist.id }, '', window.location.href)
+    setPl(playlist)
+    setI(0)
+    setErr('')
+  }
+
+  const goHome = () => {
+    if (window.history.state?.moodMusicPlaylistId === pl?.id) {
+      window.history.back()
+      return
+    }
+    setPl(null)
+    setI(0)
+    setErr('')
+  }
+
   const moveSong = (from, to) => {
     if (to < 0 || to >= songs.length) return
     const reordered = [...songs]
@@ -165,7 +193,7 @@ export default function App() {
           <span className="signature">Nikhil</span>
           {playlists.map((p) => (
             <button key={p.id} className="card" style={{ background: p.color, color: p.bg }}
-              onClick={() => { setPl(p); setI(0); setErr('') }}>
+              onClick={() => openPlaylist(p)}>
               <b>{p.name}</b><span>{p.tag}</span>
             </button>
           ))}
@@ -174,7 +202,7 @@ export default function App() {
         <main className={`player player-${pl.id}`} style={{ '--c': pl.color, '--bg': pl.bg }}>
           <div className="shade" />
           <header className="player-header">
-            <button className="back" onClick={() => setPl(null)}>← Moods</button>
+            <button className="back" onClick={goHome}>← Moods</button>
             <span className="signature">Nikhil</span>
           </header>
           <h2>Is playlist mein abhi gaane nahi hain</h2>
@@ -184,7 +212,7 @@ export default function App() {
         <main className={`player player-${pl.id}`} style={{ '--c': pl.color, '--bg': pl.bg }}>
           <div className="shade" />
           <header className="player-header">
-            <button className="back" onClick={() => setPl(null)}>← Moods</button>
+            <button className="back" onClick={goHome}>← Moods</button>
             <span className="signature">Nikhil</span>
           </header>
           {pl.id === 'sad' ? (
