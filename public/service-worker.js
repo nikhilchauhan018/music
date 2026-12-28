@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mood-music-v1'
+const CACHE_NAME = 'mood-music-v2'
 const APP_SHELL = ['/', '/manifest.webmanifest', '/icon.svg']
 const AUDIO_FILE = /\.(?:mp3|m4a|mpeg|mp4|ogg|wav|aac)$/i
 
