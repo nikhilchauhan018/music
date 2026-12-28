@@ -1,13 +1,92 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { playlists } from './playlists.js'
+
+const ORDER_STORAGE_KEY = 'mood-music-playlist-orders'
+
+function readSavedOrders() {
+  try {
+    const stored = localStorage.getItem(ORDER_STORAGE_KEY)
+    const orders = stored ? JSON.parse(stored) : {}
+    if (!orders || typeof orders !== 'object' || Array.isArray(orders)) {
+      throw new Error('Saved playlist order has an invalid format')
+    }
+    return { orders, error: '' }
+  } catch (error) {
+    console.error('Could not load saved playlist order', error)
+    return { orders: {}, error: 'Saved song order could not be loaded. You can still reorder songs.' }
+  }
+}
+
+function getOrderedSongs(playlist, orders) {
+  const savedIds = orders[playlist.id]
+  if (!Array.isArray(savedIds)) return playlist.songs
+  const songsById = new Map(playlist.songs.map((song) => [song.id, song]))
+  const orderedSongs = savedIds.map((id) => songsById.get(id)).filter(Boolean)
+  return [...orderedSongs, ...playlist.songs.filter((song) => !savedIds.includes(song.id))]
+}
 
 export default function App() {
   const [pl, setPl] = useState(null)
   const [i, setI] = useState(0)
   const [playing, setPlaying] = useState(false)
-  const [err, setErr] = useState('')
+  const [savedOrder, setSavedOrder] = useState(readSavedOrders)
+  const [err, setErr] = useState(savedOrder.error)
+  const [installPrompt, setInstallPrompt] = useState(null)
+  const [installHint, setInstallHint] = useState('')
+  const [isInstalled, setIsInstalled] = useState(false)
   const audio = useRef(null), canvas = useRef(null), ctx = useRef(null)
   const activeSong = useRef(null)
+  const songs = useMemo(
+    () => pl ? getOrderedSongs(pl, savedOrder.orders) : [],
+    [pl, savedOrder.orders],
+  )
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(ORDER_STORAGE_KEY, JSON.stringify(savedOrder.orders))
+    } catch (error) {
+      console.error('Could not save playlist order', error)
+      setErr('Song order could not be saved on this device.')
+    }
+  }, [savedOrder.orders])
+
+  useEffect(() => {
+    setIsInstalled(window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true)
+    const onBeforeInstall = (event) => {
+      event.preventDefault()
+      setInstallPrompt(event)
+    }
+    const onInstalled = () => {
+      setIsInstalled(true)
+      setInstallPrompt(null)
+      setInstallHint('Mood Music phone mein add ho gaya.')
+    }
+    window.addEventListener('beforeinstallprompt', onBeforeInstall)
+    window.addEventListener('appinstalled', onInstalled)
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall)
+      window.removeEventListener('appinstalled', onInstalled)
+    }
+  }, [])
+
+  const installApp = async () => {
+    if (!installPrompt) {
+      const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent)
+      setInstallHint(isAppleMobile
+        ? 'Safari mein Share button dabayein, phir “Add to Home Screen” chunein.'
+        : 'Browser menu (⋮) kholein aur “Install app” ya “Add to Home screen” chunein.')
+      return
+    }
+    try {
+      await installPrompt.prompt()
+      const choice = await installPrompt.userChoice
+      setInstallPrompt(null)
+      if (choice.outcome === 'accepted') setInstallHint('Mood Music phone mein add ho raha hai.')
+    } catch (error) {
+      console.error('Could not open the app install prompt', error)
+      setInstallHint('Install prompt nahi khula. Browser menu se “Install app” chunein.')
+    }
+  }
 
   // Awaaz ko live padh kar bars banata hai
   useEffect(() => {
@@ -40,10 +119,25 @@ export default function App() {
   }, [pl])
 
   const play = (n) => {
-    setI((n + pl.songs.length) % pl.songs.length); setErr('')
+    setI((n + songs.length) % songs.length); setErr('')
+  }
+
+  const moveSong = (from, to) => {
+    if (to < 0 || to >= songs.length) return
+    const reordered = [...songs]
+    const [movedSong] = reordered.splice(from, 1)
+    reordered.splice(to, 0, movedSong)
+    setSavedOrder((current) => ({
+      orders: { ...current.orders, [pl.id]: reordered.map((song) => song.id) },
+      error: '',
+    }))
+    if (i === from) setI(to)
+    else if (from < i && to >= i) setI(i - 1)
+    else if (from > i && to <= i) setI(i + 1)
+    setErr('')
   }
   useEffect(() => {
-    if (!pl || !audio.current) return
+    if (!pl || !songs.length || !audio.current) return
     ctx.current?.ac.resume()
     audio.current.play().then(() => setPlaying(true)).catch(() => setPlaying(false))
   }, [pl, i])
@@ -53,7 +147,7 @@ export default function App() {
     a.paused ? a.play() : a.pause()
   }
 
-  const song = pl?.songs[i]
+  const song = songs[i]
   useEffect(() => {
     activeSong.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }, [pl, i])
@@ -62,14 +156,29 @@ export default function App() {
     <>
       {!pl ? (
         <main className="home">
+          <button className="install-button" onClick={installApp}>
+            {isInstalled ? '✓ Phone app' : '＋ Add to phone'}
+          </button>
+          {installHint && <p className="install-hint" aria-live="polite">{installHint}</p>}
+          {err && <p className="err home-error" role="alert">{err}</p>}
           <h1>Aaj mood kaisa hai?</h1>
           <span className="signature">Nikhil</span>
           {playlists.map((p) => (
             <button key={p.id} className="card" style={{ background: p.color, color: p.bg }}
-              onClick={() => { setPl(p); setI(0) }}>
+              onClick={() => { setPl(p); setI(0); setErr('') }}>
               <b>{p.name}</b><span>{p.tag}</span>
             </button>
           ))}
+        </main>
+      ) : !song ? (
+        <main className={`player player-${pl.id}`} style={{ '--c': pl.color, '--bg': pl.bg }}>
+          <div className="shade" />
+          <header className="player-header">
+            <button className="back" onClick={() => setPl(null)}>← Moods</button>
+            <span className="signature">Nikhil</span>
+          </header>
+          <h2>Is playlist mein abhi gaane nahi hain</h2>
+          <p role="status">Audio files add hone par yahan dikhengi.</p>
         </main>
       ) : (
         <main className={`player player-${pl.id}`} style={{ '--c': pl.color, '--bg': pl.bg }}>
@@ -211,15 +320,21 @@ export default function App() {
           </div>
           <section className="song-list" aria-label={`${pl.name} songs`}>
             <h3>Up next</h3>
-            <ul>{pl.songs.map((s, k) => (
-              <li key={k}><button ref={k === i ? activeSong : null} aria-current={k === i} onClick={() => play(k)}>{s.title}</button></li>
+            <ul>{songs.map((s, k) => (
+              <li key={s.id}>
+                <button className="song-select" ref={k === i ? activeSong : null} aria-current={k === i} onClick={() => play(k)}>{s.title}</button>
+                <span className="reorder-controls">
+                  <button className="reorder-button" aria-label={`Move ${s.title} up`} disabled={k === 0} onClick={() => moveSong(k, k - 1)}>↑</button>
+                  <button className="reorder-button" aria-label={`Move ${s.title} down`} disabled={k === songs.length - 1} onClick={() => moveSong(k, k + 1)}>↓</button>
+                </span>
+              </li>
             ))}</ul>
           </section>
         </main>
       )}
-      <audio ref={audio} src={song?.file ?? audio.current?.getAttribute('src') ?? undefined} onEnded={() => pl && play(i + 1)}
+      <audio ref={audio} src={song?.file} onEnded={() => pl && play(i + 1)}
         onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
-        onError={() => setErr('Ye gaana nahi mila. File ka naam playlists.js se match karo.')} />
+        onError={() => setErr(`“${song?.title ?? 'Song'}” play nahi ho saka. Koi aur gaana try karein.`)} />
     </>
   )
 }

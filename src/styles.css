@@ -5,6 +5,9 @@ button{font:inherit;cursor:pointer;border:0}
 .home h1{font-size:34px;margin:0 0 12px;color:#ffe2ea}
 .signature{font-family:"Segoe Script","Brush Script MT",cursive;font-size:20px;font-style:italic;color:var(--c,#ff91ad);opacity:.9}
 .home .signature{align-self:flex-end;margin-top:-38px;margin-bottom:4px}
+.install-button{align-self:flex-end;border:1px solid #ff91ad66;border-radius:999px;padding:10px 15px;background:#ff91ad1a;color:#ffe2ea}
+.install-hint,.home-error{margin:-12px 0 0;font-size:13px;text-align:right}
+.home-error{color:#ffb4a8}
 .card{height:150px;border-radius:24px 24px 24px 80px;text-align:left;padding:24px;font-size:26px;display:flex;flex-direction:column;gap:6px}
 .card span{font-size:15px;opacity:.8}
 .player{--beat:0;isolation:isolate;position:relative;height:100vh;height:100dvh;max-width:420px;margin:auto;padding:clamp(16px,4vh,36px) 24px clamp(12px,2vh,20px);overflow:hidden;display:flex;flex-direction:column;align-items:center;background:
@@ -52,15 +55,20 @@ canvas{display:block;width:100%;height:54px;flex:0 0 54px}
 .song-list h3{flex:0 0 auto;margin:0;padding:0 0 8px;font-size:14px;font-weight:600;color:#ffffffa8}
 .song-list ul{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:smooth;scroll-snap-type:y proximity;scrollbar-color:#ff91ad66 transparent;scrollbar-width:thin;list-style:none;margin:0;padding:0 4px 12px 0}
 .song-list li{scroll-snap-align:start}
-.song-list li button{width:100%;padding:12px;margin-bottom:6px;border:1px solid #ffd5e00d;border-radius:14px;background:linear-gradient(110deg,#ffffff12,#ffffff08);color:#fff1f5;text-align:left;transition:background .25s ease,border-color .25s ease,transform .25s ease,box-shadow .25s ease}
-.song-list li button:hover{transform:translateX(4px);border-color:#ffb0c366;background:#ff91ad1a}
-.song-list li button[aria-current=true]{border-color:#ffcfdb88;background:linear-gradient(110deg,#ff91ad,#f46e9b);color:#351421;box-shadow:0 6px 20px #f45b8c44}
+.song-list li{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.song-list li .song-select{flex:1;min-width:0;width:100%;padding:12px;border:1px solid #ffd5e00d;border-radius:14px;background:linear-gradient(110deg,#ffffff12,#ffffff08);color:#fff1f5;text-align:left;overflow-wrap:anywhere;transition:background .25s ease,border-color .25s ease,transform .25s ease,box-shadow .25s ease}
+.song-list li .song-select:hover{transform:translateX(4px);border-color:#ffb0c366;background:#ff91ad1a}
+.song-list li .song-select[aria-current=true]{border-color:#ffcfdb88;background:linear-gradient(110deg,#ff91ad,#f46e9b);color:#351421;box-shadow:0 6px 20px #f45b8c44}
+.reorder-controls{display:flex;flex:0 0 auto;gap:4px}
+.song-list li .reorder-button{width:34px;height:34px;padding:0;border:1px solid #ffffff24;border-radius:10px;background:#ffffff12;color:#fff1f5}
+.song-list li .reorder-button:hover:not(:disabled){border-color:#ffb0c366;background:#ff91ad1a}
+.song-list li .reorder-button:disabled{opacity:.35;cursor:default}
 .player-sad .song-list ul{scrollbar-color:#b0b8ca66 transparent}
-.player-sad .song-list li button:hover{border-color:#b0b8ca66;background:#b0b8ca1a}
-.player-sad .song-list li button[aria-current=true]{border-color:#d0d7e799;background:linear-gradient(110deg,#c3cad8,#8d9ab1);color:#202738;box-shadow:0 6px 20px #8794b144}
+.player-sad .song-list li .song-select:hover{border-color:#b0b8ca66;background:#b0b8ca1a}
+.player-sad .song-list li .song-select[aria-current=true]{border-color:#d0d7e799;background:linear-gradient(110deg,#c3cad8,#8d9ab1);color:#202738;box-shadow:0 6px 20px #8794b144}
 .player-trip .song-list ul{scrollbar-color:#ffc47766 transparent}
-.player-trip .song-list li button:hover{border-color:#ffc47766;background:#ffc4771a}
-.player-trip .song-list li button[aria-current=true]{border-color:#ffe0ad99;background:linear-gradient(110deg,#ffd28b,#f39a64);color:#392437;box-shadow:0 6px 20px #f1a35a44}
+.player-trip .song-list li .song-select:hover{border-color:#ffc47766;background:#ffc4771a}
+.player-trip .song-list li .song-select[aria-current=true]{border-color:#ffe0ad99;background:linear-gradient(110deg,#ffd28b,#f39a64);color:#392437;box-shadow:0 6px 20px #f1a35a44}
 @keyframes heart-beat{0%,100%{transform:scale(1)}12%{transform:scale(1.13)}24%{transform:scale(1)}36%{transform:scale(1.08)}50%{transform:scale(1)}}
 @keyframes art-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes sparkle{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.3)}}
